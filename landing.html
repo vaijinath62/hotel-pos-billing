@@ -1,0 +1,3448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>HotelPro Management System - POS Billing Solution</title>
+    <meta name="description" content="Comprehensive Hotel Management System with Real-time Kitchen Integration, Advanced Reporting, Staff Management, and Complete Business Intelligence">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    
+    <!-- Three.js for 3D animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1abc9c;
+            --primary-dark: #159a80;
+            --primary-light: #4dd4b8;
+            --accent-blue: #4379F2;
+            --accent-blue-light: #87A2FF;
+            --accent-pink: #FF90BC;
+            --accent-pink-light: #FFC0D9;
+            --accent-purple: #86469C;
+            --accent-purple-light: #BC7FCD;
+            --accent-green: #2ecc71;
+            --accent-cyan: #00acc1;
+            --accent-orange: #f39c12;
+            --light: #f8f9fa;
+            --white: #ffffff;
+            --text: #373a3c;
+            --text-light: #6c757d;
+            --text-muted: #868e96;
+            --border: #e3eaef;
+            --gradient-1: linear-gradient(135deg, #1abc9c 0%, #159a80 100%);
+            --gradient-2: linear-gradient(135deg, #4379F2 0%, #87A2FF 100%);
+            --gradient-3: linear-gradient(135deg, #FF90BC 0%, #FFC0D9 100%);
+            --gradient-4: linear-gradient(135deg, #86469C 0%, #BC7FCD 100%);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background: #ffffff;
+            overflow-x: hidden;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Prevent horizontal scroll */
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        section, .nav-container, .footer-content {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* 3D Background Canvas */
+        #canvas-3d {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.3;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent-blue) 100%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .cta-button {
+            padding: 0.625rem 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            white-space: nowrap;
+            min-height: 40px;
+        }
+
+        .cta-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(26, 188, 156, 0.4);
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            font-size: 1.5rem;
+            color: var(--text);
+            z-index: 1001;
+        }
+
+        .mobile-menu-toggle:focus {
+            outline: none;
+        }
+
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            padding: 5rem 2rem 2rem;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .mobile-nav.active {
+            transform: translateX(0);
+        }
+
+        /* Mobile Menu Close Button */
+        .mobile-nav-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.75rem;
+            font-size: 1.5rem;
+            color: var(--text);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-nav-close:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--primary);
+        }
+
+        .mobile-nav-close:active {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-nav-close:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .mobile-nav-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .mobile-nav-links li a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: block;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+            transition: color 0.3s ease;
+        }
+
+        .mobile-nav-links li a:hover,
+        .mobile-nav-links li a:active {
+            color: var(--primary);
+        }
+
+        /* Improve touch targets for mobile */
+        @media (max-width: 768px) {
+            a, button {
+                min-height: 44px;
+                min-width: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+        .mobile-nav .cta-button {
+            margin-top: 2rem;
+            width: 100%;
+            text-align: center;
+            padding: 1rem 2rem;
+        }
+
+        /* Hero Section - Mobile App Standards */
+        .hero {
+            position: relative;
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+            z-index: 1;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-blue) 50%, var(--accent-pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.75rem;
+            line-height: 1.3;
+            animation: fadeInUp 1s ease-out, gradientShift 5s ease-in-out infinite !important;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-light);
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+            line-height: 1.4;
+            animation: fadeInUp 1s ease-out 0.2s both, floatIcon 4s ease-in-out infinite 1s !important;
+        }
+
+        .hero-description {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 1.5rem;
+            line-height: 1.5;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 0.6s both !important;
+        }
+        
+        .hero-buttons .btn-primary,
+        .hero-buttons .btn-secondary {
+            animation: pulse 2s ease-in-out infinite 2s !important;
+        }
+
+        /* Hero Highlights - Row Layout with Wrapping */
+        .hero-highlights {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            align-items: center;
+            max-width: 100%;
+        }
+
+        .hero-highlights > div {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .btn-primary {
+            padding: 0.75rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(26, 188, 156, 0.2);
+            position: relative;
+            overflow: hidden;
+            min-height: 44px;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(26, 188, 156, 0.5);
+        }
+
+        .btn-primary span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-secondary {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            color: var(--primary);
+            border: 1.5px solid var(--primary);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            min-height: 44px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 10px 40px rgba(26, 188, 156, 0.3);
+        }
+
+        /* Floating 3D Elements */
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+            filter: blur(55px);
+        }
+
+        .shape-1 {
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(135deg, #1abc9c 0%, #4379F2 50%, #FF90BC 100%);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+            opacity: 0.22;
+        }
+
+        .shape-2 {
+            width: 450px;
+            height: 450px;
+            background: linear-gradient(135deg, #4379F2 0%, #FF90BC 50%, #86469C 100%);
+            top: 60%;
+            right: 15%;
+            animation-delay: 2s;
+            opacity: 0.22;
+        }
+
+        .shape-3 {
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, #FF90BC 0%, #86469C 50%, #2ecc71 100%);
+            bottom: 10%;
+            left: 20%;
+            animation-delay: 4s;
+            opacity: 0.22;
+        }
+
+        .shape-4 {
+            width: 350px;
+            height: 350px;
+            background: linear-gradient(135deg, #86469C 0%, #1abc9c 50%, #00acc1 100%);
+            top: 30%;
+            right: 30%;
+            animation-delay: 6s;
+            opacity: 0.18;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            25% { transform: translate(50px, -50px) rotate(90deg) scale(1.15); }
+            50% { transform: translate(-40px, 40px) rotate(180deg) scale(0.85); }
+            75% { transform: translate(30px, -20px) rotate(270deg) scale(1.1); }
+        }
+
+        /* Sections - Mobile App Standards */
+        section {
+            position: relative;
+            padding: 1.5rem 1rem;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(1.25rem, 3vw, 1.5rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            line-height: 1.3;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent-blue) 100%);
+            border-radius: 2px;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+        }
+
+        /* Features Grid - Mobile App Standards */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Solution Package Grid - Mobile App Standards */
+        .solution-package-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            justify-items: stretch;
+        }
+
+        /* Large screens: Perfect 5-card layout with centered bottom row */
+        /* 12-column grid for better control and centering */
+        @media (min-width: 1200px) {
+            .solution-package-grid {
+                display: grid;
+                grid-template-columns: repeat(12, 1fr);
+                gap: 1rem;
+                max-width: 1400px;
+                margin: 0 auto;
+            }
+            /* First 3 cards: each spans 4 columns (evenly distributed across 12 columns) */
+            .solution-package-grid > :nth-child(1) {
+                grid-column: 1 / span 4;
+            }
+            .solution-package-grid > :nth-child(2) {
+                grid-column: 5 / span 4;
+            }
+            .solution-package-grid > :nth-child(3) {
+                grid-column: 9 / span 4;
+            }
+            /* Last 2 cards: centered, each spans 4 columns */
+            /* To center 2 cards of 4 columns each: (12 - 8) / 2 = 2 columns margin on each side */
+            .solution-package-grid > :nth-child(4) {
+                grid-column: 2 / span 4;
+            }
+            .solution-package-grid > :nth-child(5) {
+                grid-column: 7 / span 4;
+            }
+        }
+
+        /* Medium screens: 2 columns */
+        @media (min-width: 900px) and (max-width: 1199px) {
+            .solution-package-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .feature-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-1);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 0;
+        }
+
+        .feature-card:hover::before {
+            opacity: 0.05;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 60px rgba(26, 188, 156, 0.15);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: white;
+            margin-bottom: 0.75rem;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+            animation: floatIcon 3s ease-in-out infinite !important;
+        }
+
+        .feature-card:nth-child(odd) .feature-icon {
+            animation-delay: 0s;
+        }
+
+        .feature-card:nth-child(even) .feature-icon {
+            animation-delay: 1.5s;
+        }
+
+        .feature-card:nth-child(1) .feature-icon { background: var(--primary); }
+        .feature-card:nth-child(2) .feature-icon { background: var(--accent-blue); }
+        .feature-card:nth-child(3) .feature-icon { background: var(--accent-pink); }
+        .feature-card:nth-child(4) .feature-icon { background: var(--accent-purple); }
+        .feature-card:nth-child(5) .feature-icon { background: var(--accent-green); }
+        .feature-card:nth-child(6) .feature-icon { background: var(--accent-cyan); }
+        .feature-card:nth-child(7) .feature-icon { background: var(--accent-orange); }
+        .feature-card:nth-child(8) .feature-icon { background: var(--primary); }
+        .feature-card:nth-child(9) .feature-icon { background: var(--accent-blue); }
+        .feature-card:nth-child(10) .feature-icon { background: var(--accent-pink); }
+        .feature-card:nth-child(11) .feature-icon { background: var(--accent-purple); }
+        .feature-card:nth-child(12) .feature-icon { background: var(--accent-green); }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .feature-card h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+            line-height: 1.3;
+        }
+
+        .feature-card p {
+            color: var(--text-light);
+            line-height: 1.5;
+            font-size: 0.875rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Animation Classes */
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .animate-float {
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+
+        .animate-pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .animate-rotate {
+            animation: rotate 20s linear infinite;
+        }
+
+        .animate-slide-left {
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        .animate-slide-right {
+            animation: slideInRight 0.8s ease-out;
+        }
+
+        .animate-fade-up {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* Image Placeholder */
+        .image-placeholder {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(26, 188, 156, 0.08) 0%, rgba(67, 121, 242, 0.08) 50%, rgba(255, 144, 188, 0.08) 100%);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--border);
+            color: var(--text-light);
+            font-size: 1.2rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-placeholder::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .image-placeholder i {
+            font-size: 4rem;
+            opacity: 0.5;
+            z-index: 1;
+        }
+
+        /* Technology Stack - Mobile App Standards */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .tech-item {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-item::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(26, 188, 156, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .tech-item:hover::before {
+            opacity: 1;
+            animation: rotate 3s linear infinite;
+        }
+
+        .tech-item:hover {
+            transform: translateY(-5px) scale(1.05);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(26, 188, 156, 0.15);
+        }
+
+        .tech-item i {
+            font-size: 1.75rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .tech-item:hover i {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .tech-item:nth-child(1) i { color: var(--primary); }
+        .tech-item:nth-child(2) i { color: var(--accent-blue); }
+        .tech-item:nth-child(3) i { color: var(--accent-pink); }
+        .tech-item:nth-child(4) i { color: var(--accent-purple); }
+        .tech-item:nth-child(5) i { color: var(--accent-green); }
+        .tech-item:nth-child(6) i { color: var(--accent-cyan); }
+        .tech-item:nth-child(7) i { color: var(--accent-orange); }
+        .tech-item:nth-child(8) i { color: var(--primary); }
+
+        .tech-item h4 {
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            line-height: 1.4;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-blue) 50%, var(--accent-pink) 100%);
+            border-radius: 16px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            margin: 1.5rem auto;
+            max-width: 1200px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(26, 188, 156, 0.15);
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .cta-section::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            animation: rotate 15s linear infinite reverse;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .cta-section h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+            line-height: 1.3;
+        }
+
+        .cta-section p {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+            line-height: 1.5;
+        }
+
+        /* Footer - Mobile App Standards */
+        footer {
+            background: var(--light);
+            border-top: 1px solid var(--border);
+            padding: 1.5rem 1rem 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-section h3 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            line-height: 1.3;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: var(--text-light);
+            text-decoration: none;
+            line-height: 1.5;
+            font-size: 0.875rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            line-height: 1.5;
+        }
+
+        /* Responsive - Tablet and Below - Mobile App Standards */
+        @media (max-width: 1024px) {
+            nav {
+                padding: 0.75rem 1rem;
+            }
+
+            nav.scrolled {
+                padding: 0.5rem 1rem;
+            }
+
+            .hero {
+                padding: 3rem 1rem 1.5rem;
+                min-height: 80vh;
+            }
+
+            .section-title {
+                font-size: clamp(1.25rem, 3vw, 1.5rem);
+            }
+
+            .section-subtitle {
+                font-size: clamp(0.875rem, 1.5vw, 1rem);
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                gap: 1rem;
+            }
+
+            section {
+                padding: 1.5rem 1rem;
+            }
+
+            .feature-images-showcase {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+                padding: 0 !important;
+            }
+
+            .solution-package-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 1rem;
+            }
+
+            .cta-section {
+                padding: 1.5rem 1rem;
+                margin: 1.5rem auto;
+            }
+
+            .footer-content {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1.5rem;
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            /* Navigation - Mobile App Standards */
+            nav {
+                padding: 0.75rem 1rem;
+            }
+
+            nav.scrolled {
+                padding: 0.5rem 1rem;
+            }
+
+            .logo {
+                font-size: 1.125rem;
+            }
+
+            .nav-links,
+            .nav-container .cta-button:not(.mobile-nav .cta-button) {
+                display: none;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .mobile-nav {
+                display: block;
+            }
+
+            /* Hero Section - Mobile App Standards */
+            .hero {
+                padding: 3rem 1rem 1.5rem;
+                min-height: 75vh;
+            }
+
+            .hero h1 {
+                font-size: clamp(1.25rem, 4vw, 1.5rem);
+                margin-bottom: 0.5rem;
+                line-height: 1.3;
+            }
+
+            .hero-subtitle {
+                font-size: clamp(0.875rem, 1.8vw, 1rem);
+                margin-bottom: 0.5rem;
+                line-height: 1.4;
+            }
+
+            .hero-description {
+                font-size: clamp(0.75rem, 1.6vw, 0.875rem);
+                margin-bottom: 1rem;
+                line-height: 1.5;
+            }
+
+            .hero-highlights {
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                gap: 0.75rem !important;
+                padding: 1rem !important;
+                margin: 1.5rem 0 !important;
+                justify-content: center !important;
+                align-items: center !important;
+            }
+
+            .hero-highlights > div {
+                justify-content: center;
+                text-align: center;
+                flex-shrink: 0;
+            }
+
+            .hero-highlights span {
+                font-size: clamp(0.75rem, 1.8vw, 0.875rem);
+            }
+
+            .hero-buttons {
+                flex-direction: row;
+                align-items: center;
+                justify-content: center;
+                gap: 0.75rem;
+                width: 100%;
+                max-width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                flex: 1;
+                min-width: 140px;
+                max-width: calc(50% - 0.375rem);
+                padding: 0.75rem 1.5rem;
+                font-size: 1rem;
+                min-height: 44px;
+            }
+
+            /* Sections - Mobile App Standards */
+            section {
+                padding: 1.5rem 1rem;
+            }
+
+            .section-title {
+                font-size: clamp(1.125rem, 3.5vw, 1.25rem);
+                margin-bottom: 0.5rem;
+                line-height: 1.3;
+            }
+
+            .section-subtitle {
+                font-size: clamp(0.75rem, 1.8vw, 0.875rem);
+                margin-bottom: 1rem;
+                line-height: 1.5;
+            }
+
+            /* Feature Cards - Mobile App Standards */
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .feature-card {
+                padding: 1rem;
+                border-radius: 12px;
+                display: grid;
+                grid-template-columns: 48px 1fr;
+                grid-template-rows: auto auto;
+                gap: 0.75rem 0.75rem;
+                align-items: start;
+            }
+
+            .feature-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 1.125rem;
+                margin-bottom: 0;
+                grid-column: 1;
+                grid-row: 1 / 3;
+                align-self: center;
+            }
+
+            /* Text content area - h3 and p will stack vertically next to icon */
+            .feature-card h3 {
+                font-size: 0.9375rem;
+                margin-bottom: 0.375rem;
+                line-height: 1.3;
+                margin-top: 0;
+                grid-column: 2;
+                grid-row: 1;
+            }
+
+            .feature-card p {
+                font-size: 0.8125rem;
+                line-height: 1.5;
+                margin: 0;
+                grid-column: 2;
+                grid-row: 2;
+            }
+
+            /* Feature Images Showcase - Mobile App Standards */
+            .feature-images-showcase {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+                padding: 0 !important;
+            }
+
+            .image-showcase-card {
+                padding: 1rem !important;
+                border-radius: 12px;
+            }
+
+            .image-showcase-card h3 {
+                font-size: 1rem !important;
+                margin-bottom: 0.5rem;
+                line-height: 1.3;
+            }
+
+            .image-showcase-card img {
+                border-radius: 8px;
+            }
+
+            .image-showcase-card p {
+                font-size: 0.8125rem;
+                margin-top: 0.5rem;
+                line-height: 1.5;
+            }
+
+            /* Solution Package Grid - Mobile App Standards */
+            .solution-package-grid {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+            }
+
+            .glass-card {
+                padding: 1rem;
+                border-radius: 12px;
+            }
+
+            .glass-card h3 {
+                font-size: 1rem;
+                line-height: 1.3;
+            }
+
+            .glass-card p {
+                font-size: 0.8125rem;
+                line-height: 1.5;
+            }
+
+            /* How It Works - Mobile App Standards */
+            #how-it-works > div {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            /* CTA Section - Mobile App Standards */
+            .cta-section {
+                padding: 1.5rem 1rem;
+                border-radius: 12px;
+                margin: 1rem auto;
+            }
+
+            .cta-section h2 {
+                font-size: clamp(1.125rem, 3vw, 1.25rem);
+                margin-bottom: 0.5rem;
+                line-height: 1.3;
+            }
+
+            .cta-section p {
+                font-size: clamp(0.75rem, 1.6vw, 0.875rem);
+                margin-bottom: 0.75rem;
+                line-height: 1.5;
+            }
+
+            /* Contact Section - Row Layout with Reduced Font Sizes */
+            #contact .glass-card > div {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 0.75rem !important;
+                padding: 0.75rem !important;
+            }
+
+            #contact .glass-card > div > div {
+                text-align: center !important;
+            }
+
+            #contact .glass-card > div > div > div[style*="width: 48px"] {
+                width: 36px !important;
+                height: 36px !important;
+                font-size: 1rem !important;
+                margin: 0 auto 0.5rem !important;
+            }
+
+            #contact .glass-card > div > div h4 {
+                font-size: 0.8125rem !important;
+                margin-bottom: 0.375rem !important;
+            }
+
+            #contact .glass-card > div > div p {
+                font-size: 0.75rem !important;
+                margin: 0 !important;
+            }
+
+            #contact .glass-card > div > div a {
+                font-size: 0.75rem !important;
+            }
+
+            /* Footer - Quick Links and Features in Row */
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+                text-align: center;
+            }
+
+            /* HotelPro section - full width */
+            .footer-section:nth-child(1) {
+                grid-column: 1 / -1;
+                text-align: center;
+            }
+
+            /* Quick Links - left column, centered */
+            .footer-section:nth-child(2) {
+                grid-column: 1;
+                text-align: center;
+            }
+
+            /* Features - right column, centered */
+            .footer-section:nth-child(3) {
+                grid-column: 2;
+                text-align: center;
+            }
+
+            /* Contact section - full width, links in row */
+            .footer-section:nth-child(4) {
+                grid-column: 1 / -1;
+                text-align: center;
+            }
+
+            /* Contact links in row */
+            .footer-section:nth-child(4) p {
+                display: inline-block;
+                margin: 0 0.5rem;
+                vertical-align: middle;
+            }
+
+            .footer-section:nth-child(4) p:first-child {
+                margin-right: 1rem;
+            }
+
+            /* Center links in Quick Links and Features */
+            .footer-section:nth-child(2) p,
+            .footer-section:nth-child(3) p {
+                text-align: center;
+            }
+
+            .footer-section h3 {
+                font-size: 0.9375rem;
+                margin-bottom: 0.5rem;
+            }
+
+            footer {
+                padding: 1.5rem 1rem 0.75rem;
+            }
+
+            .footer-section p,
+            .footer-section a {
+                font-size: 0.8125rem;
+            }
+
+            .footer-bottom {
+                padding-top: 0.75rem;
+                font-size: 0.6875rem;
+            }
+
+            /* Floating Shapes - Reduce size on mobile */
+            .shape-1,
+            .shape-2,
+            .shape-3,
+            .shape-4 {
+                width: 200px !important;
+                height: 200px !important;
+                opacity: 0.15;
+            }
+
+            /* Improve image showcase on mobile */
+            .image-showcase-card img {
+                width: 100%;
+                height: auto;
+                max-height: 300px;
+                object-fit: contain;
+            }
+
+            /* Improve solution package icons on mobile */
+            .glass-card > div[style*="width: 100px"] {
+                width: 80px !important;
+                height: 80px !important;
+                font-size: 2rem !important;
+            }
+
+            /* Back to Top Button */
+            .back-to-top {
+                width: 45px;
+                height: 45px;
+                bottom: 20px;
+                right: 20px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Small Mobile Devices - Mobile App Standards */
+        @media (max-width: 480px) {
+            nav {
+                padding: 0.625rem 1rem;
+            }
+
+            .logo {
+                font-size: 1.125rem;
+            }
+
+            .hero {
+                padding: 2.5rem 1rem 1.25rem;
+                min-height: 63vh;
+            }
+
+            .hero h1 {
+                font-size: clamp(1.125rem, 5vw, 1.25rem);
+                line-height: 1.3;
+            }
+
+            .hero-subtitle {
+                font-size: clamp(0.8125rem, 1.6vw, 0.9375rem);
+            }
+
+            .hero-description {
+                font-size: clamp(0.6875rem, 1.4vw, 0.8125rem);
+            }
+
+            section {
+                padding: 1.25rem 1rem;
+            }
+
+            .section-title {
+                font-size: clamp(1rem, 3vw, 1.125rem);
+            }
+
+            .section-subtitle {
+                font-size: clamp(0.6875rem, 1.6vw, 0.8125rem);
+            }
+
+            .feature-card {
+                padding: 0.875rem;
+                display: grid;
+                grid-template-columns: 40px 1fr;
+                grid-template-rows: auto auto;
+                gap: 0.5rem 0.625rem;
+                align-items: start;
+            }
+
+            .feature-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+                margin-bottom: 0;
+                grid-column: 1;
+                grid-row: 1 / 3;
+                align-self: center;
+            }
+
+            .feature-card h3 {
+                font-size: 0.875rem;
+                grid-column: 2;
+                grid-row: 1;
+                margin-top: 0;
+                margin-bottom: 0.25rem;
+            }
+
+            .feature-card p {
+                font-size: 0.75rem;
+                grid-column: 2;
+                grid-row: 2;
+                margin: 0;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                padding: 0.6875rem 1.25rem;
+                font-size: 0.9375rem;
+                min-height: 44px;
+            }
+
+            .cta-section {
+                padding: 1.25rem 1rem;
+                border-radius: 12px;
+            }
+
+            .cta-section h2 {
+                font-size: clamp(1rem, 2.5vw, 1.125rem);
+            }
+
+            .cta-section p {
+                font-size: clamp(0.6875rem, 1.4vw, 0.8125rem);
+            }
+
+            /* Footer - Quick Links and Features in Row for Small Mobile */
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+
+            .footer-section:nth-child(1) {
+                grid-column: 1 / -1;
+                text-align: center;
+            }
+
+            .footer-section:nth-child(2) {
+                grid-column: 1;
+                text-align: center;
+            }
+
+            .footer-section:nth-child(3) {
+                grid-column: 2;
+                text-align: center;
+            }
+
+            .footer-section:nth-child(4) {
+                grid-column: 1 / -1;
+                text-align: center;
+            }
+
+            /* Contact links in row for small mobile */
+            .footer-section:nth-child(4) p {
+                display: inline-block;
+                margin: 0 0.375rem;
+                vertical-align: middle;
+            }
+
+            .footer-section:nth-child(4) p:first-child {
+                margin-right: 0.75rem;
+            }
+
+            /* Center links in Quick Links and Features */
+            .footer-section:nth-child(2) p,
+            .footer-section:nth-child(3) p {
+                text-align: center;
+            }
+
+            footer {
+                padding: 1.25rem 1rem 0.625rem;
+            }
+
+            .footer-section h3 {
+                font-size: 0.875rem;
+            }
+
+            .footer-section p,
+            .footer-section a {
+                font-size: 0.75rem;
+            }
+
+            .footer-bottom {
+                padding-top: 0.625rem;
+            }
+
+            .footer-bottom p {
+                font-size: 0.625rem;
+                line-height: 1.5;
+            }
+
+            /* Improve solution package icons on small mobile */
+            .glass-card > div[style*="width: 100px"] {
+                width: 56px !important;
+                height: 56px !important;
+                font-size: 1.5rem !important;
+            }
+
+            .image-showcase-card img {
+                max-height: 200px;
+            }
+
+            .glass-card {
+                padding: 0.875rem;
+            }
+
+            .glass-card h3 {
+                font-size: 0.9375rem;
+            }
+
+            .glass-card p {
+                font-size: 0.75rem;
+            }
+
+            /* Contact Section - Row Layout with Even Smaller Font Sizes */
+            #contact .glass-card > div {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 0.5rem !important;
+                padding: 0.5rem !important;
+            }
+
+            #contact .glass-card > div > div > div[style*="width: 48px"] {
+                width: 32px !important;
+                height: 32px !important;
+                font-size: 0.875rem !important;
+                margin: 0 auto 0.375rem !important;
+            }
+
+            #contact .glass-card > div > div h4 {
+                font-size: 0.75rem !important;
+                margin-bottom: 0.25rem !important;
+            }
+
+            #contact .glass-card > div > div p {
+                font-size: 0.6875rem !important;
+            }
+
+            #contact .glass-card > div > div a {
+                font-size: 0.6875rem !important;
+            }
+        }
+
+        /* Medium Devices - Increased Font Sizes and Spacing */
+        @media (min-width: 769px) and (max-width: 1023px) {
+            /* Navigation */
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .nav-links a {
+                font-size: 1rem;
+            }
+
+            .cta-button {
+                padding: 0.75rem 1.25rem;
+                font-size: 1rem;
+            }
+
+            /* Hero Section */
+            .hero {
+                padding: 5rem 2rem 3rem;
+                min-height: 90vh;
+            }
+
+            .hero h1 {
+                font-size: clamp(2.25rem, 6vw, 3rem);
+                margin-bottom: 1rem;
+                line-height: 1.2;
+            }
+
+            .hero-subtitle {
+                font-size: clamp(1.375rem, 3vw, 1.75rem);
+                margin-bottom: 1rem;
+                line-height: 1.4;
+            }
+
+            .hero-description {
+                font-size: 1.125rem;
+                margin-bottom: 2rem;
+                line-height: 1.6;
+            }
+
+            .hero-buttons {
+                gap: 1rem;
+                margin-top: 1.5rem;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                padding: 1rem 2rem;
+                font-size: 1.125rem;
+                min-height: 50px;
+            }
+
+            /* Sections */
+            section {
+                padding: 3rem 2rem;
+            }
+
+            .section-title {
+                font-size: clamp(2rem, 4vw, 2.5rem);
+                margin-bottom: 1rem;
+                line-height: 1.3;
+            }
+
+            .section-subtitle {
+                font-size: 1.125rem;
+                margin-bottom: 2rem;
+                line-height: 1.6;
+            }
+
+            /* Feature Cards */
+            .features-grid {
+                gap: 1.5rem;
+            }
+
+            .feature-card {
+                padding: 1.5rem;
+                gap: 1rem;
+            }
+
+            .feature-icon {
+                width: 56px;
+                height: 56px;
+                font-size: 1.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .feature-card h3 {
+                font-size: 1.25rem;
+                margin-bottom: 0.75rem;
+                line-height: 1.4;
+            }
+
+            .feature-card p {
+                font-size: 1rem;
+                line-height: 1.6;
+            }
+
+            /* Tech Items */
+            .tech-item {
+                padding: 1.5rem;
+            }
+
+            .tech-item i {
+                font-size: 2rem;
+            }
+
+            .tech-item h4 {
+                font-size: 1rem;
+            }
+
+            /* CTA Section */
+            .cta-section {
+                padding: 2.5rem 2rem;
+                margin: 2.5rem auto;
+            }
+
+            .cta-section h2 {
+                font-size: 2rem;
+                margin-bottom: 1rem;
+            }
+
+            .cta-section p {
+                font-size: 1.125rem;
+                margin-bottom: 1.5rem;
+            }
+
+            /* Solution Package Grid */
+            .solution-package-grid {
+                gap: 1.5rem;
+            }
+
+            /* Glass Cards */
+            .glass-card {
+                padding: 1.5rem;
+            }
+
+            .solution-package-grid .glass-card h3 {
+                font-size: 1.25rem !important;
+                margin-bottom: 0.75rem !important;
+            }
+
+            .solution-package-grid .glass-card p {
+                font-size: 1rem !important;
+                line-height: 1.6 !important;
+            }
+
+            .solution-package-grid .glass-card > div {
+                width: 72px !important;
+                height: 72px !important;
+                font-size: 2rem !important;
+                margin-bottom: 1rem !important;
+            }
+
+            /* Footer */
+            footer {
+                padding: 2.5rem 2rem 1.5rem;
+            }
+
+            .footer-content {
+                gap: 2rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .footer-section h3 {
+                font-size: 1.25rem;
+                margin-bottom: 1rem;
+            }
+
+            .footer-section p,
+            .footer-section a {
+                font-size: 1rem;
+                line-height: 1.6;
+            }
+
+            .footer-bottom {
+                padding-top: 1.5rem;
+                font-size: 0.875rem;
+            }
+
+            /* Hero Highlights */
+            .hero-highlights {
+                gap: 1rem;
+                padding: 1.25rem;
+                margin-top: 2rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .hero-highlights > div {
+                gap: 0.75rem;
+            }
+
+            .hero-highlights i {
+                font-size: 1.25rem;
+            }
+
+            .hero-highlights span {
+                font-size: 1rem;
+            }
+
+            /* Feature Images Showcase */
+            .feature-images-showcase {
+                gap: 1.5rem;
+            }
+
+            .image-showcase-card {
+                padding: 1.5rem;
+            }
+
+            .image-showcase-card h3 {
+                font-size: 1.25rem;
+                margin-bottom: 0.75rem;
+            }
+        }
+
+        /* Large Devices - Increased Font Sizes and Spacing */
+        @media (min-width: 1024px) {
+            .feature-images-showcase {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+
+            /* Navigation */
+            .logo {
+                font-size: 1.75rem;
+            }
+
+            .nav-links a {
+                font-size: 1.0625rem;
+            }
+
+            .cta-button {
+                padding: 0.875rem 1.5rem;
+                font-size: 1.0625rem;
+            }
+
+            /* Hero Section */
+            .hero {
+                padding: 6rem 2rem 4rem;
+                min-height: 95vh;
+            }
+
+            .hero h1 {
+                font-size: clamp(3rem, 7vw, 4rem);
+                margin-bottom: 1.25rem;
+                line-height: 1.2;
+            }
+
+            .hero-subtitle {
+                font-size: clamp(1.5rem, 3.5vw, 2rem);
+                margin-bottom: 1.25rem;
+                line-height: 1.4;
+            }
+
+            .hero-description {
+                font-size: 1.25rem;
+                margin-bottom: 2.5rem;
+                line-height: 1.7;
+            }
+
+            .hero-buttons {
+                gap: 1.25rem;
+                margin-top: 2rem;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                padding: 1.125rem 2.5rem;
+                font-size: 1.25rem;
+                min-height: 56px;
+            }
+
+            /* Sections */
+            section {
+                padding: 4rem 2rem;
+            }
+
+            .section-title {
+                font-size: clamp(2.5rem, 5vw, 3.5rem);
+                margin-bottom: 1.25rem;
+                line-height: 1.3;
+            }
+
+            .section-subtitle {
+                font-size: 1.25rem;
+                margin-bottom: 2.5rem;
+                line-height: 1.7;
+            }
+
+            /* Feature Cards */
+            .features-grid {
+                gap: 2rem;
+            }
+
+            .feature-card {
+                padding: 2rem;
+                gap: 1.25rem;
+            }
+
+            .feature-icon {
+                width: 64px;
+                height: 64px;
+                font-size: 1.75rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .feature-card h3 {
+                font-size: 1.5rem;
+                margin-bottom: 1rem;
+                line-height: 1.4;
+            }
+
+            .feature-card p {
+                font-size: 1.125rem;
+                line-height: 1.7;
+            }
+
+            /* Tech Items */
+            .tech-grid {
+                gap: 1.5rem;
+            }
+
+            .tech-item {
+                padding: 2rem;
+            }
+
+            .tech-item i {
+                font-size: 2.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .tech-item h4 {
+                font-size: 1.125rem;
+                margin-top: 1rem;
+            }
+
+            /* CTA Section */
+            .cta-section {
+                padding: 3.5rem 2rem;
+                margin: 3.5rem auto;
+            }
+
+            .cta-section h2 {
+                font-size: 2.5rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .cta-section p {
+                font-size: 1.25rem;
+                margin-bottom: 2rem;
+            }
+
+            /* Solution Package Grid */
+            .solution-package-grid {
+                gap: 2rem;
+            }
+
+            /* Glass Cards */
+            .glass-card {
+                padding: 2rem;
+            }
+
+            .solution-package-grid .glass-card h3 {
+                font-size: 1.5rem !important;
+                margin-bottom: 1rem !important;
+            }
+
+            .solution-package-grid .glass-card p {
+                font-size: 1.125rem !important;
+                line-height: 1.7 !important;
+            }
+
+            .solution-package-grid .glass-card > div {
+                width: 80px !important;
+                height: 80px !important;
+                font-size: 2.25rem !important;
+                margin-bottom: 1.25rem !important;
+            }
+
+            /* Body text */
+            body {
+                font-size: 1.0625rem;
+                line-height: 1.7;
+            }
+
+            /* Desktop Mockup */
+            .desktop-mockup h4 {
+                font-size: 1.5rem;
+            }
+
+            .screen-content p {
+                font-size: 1.75rem;
+            }
+
+            .screen-content span {
+                font-size: 1.125rem;
+            }
+
+            /* Footer */
+            footer {
+                padding: 3.5rem 2rem 2rem;
+            }
+
+            .footer-content {
+                gap: 2.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .footer-section h3 {
+                font-size: 1.5rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .footer-section p,
+            .footer-section a {
+                font-size: 1.125rem;
+                line-height: 1.7;
+            }
+
+            .footer-bottom {
+                padding-top: 2rem;
+                font-size: 0.9375rem;
+            }
+
+            /* Hero Highlights */
+            .hero-highlights {
+                gap: 1.25rem;
+                padding: 1.5rem;
+                margin-top: 2.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .hero-highlights > div {
+                gap: 0.875rem;
+            }
+
+            .hero-highlights i {
+                font-size: 1.5rem;
+            }
+
+            .hero-highlights span {
+                font-size: 1.125rem;
+            }
+
+            /* Feature Images Showcase */
+            .feature-images-showcase {
+                gap: 2rem;
+                margin: 2rem auto 0;
+            }
+
+            .image-showcase-card {
+                padding: 2rem;
+            }
+
+            .image-showcase-card h3 {
+                font-size: 1.5rem;
+                margin-bottom: 1rem;
+            }
+        }
+
+        /* Fade-in elements are visible by default but can still animate */
+        .fade-in {
+            opacity: 1;
+        }
+
+        /* Glassmorphism Cards - Mobile App Standards */
+        .glass-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .glass-card:hover::before {
+            left: 100%;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        /* App Screens Slider */
+        .slider-container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            position: relative;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .slider-wrapper {
+            overflow: hidden;
+            border-radius: 24px;
+            position: relative;
+            width: 100%;
+        }
+
+        .slider-track {
+            display: flex;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            gap: 4rem;
+        }
+
+        .slide {
+            min-width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 4rem;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+
+        .desktop-mockup {
+            text-align: center;
+        }
+
+        .desktop-frame {
+            width: 100%;
+            max-width: 1000px;
+            height: 625px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border-radius: 12px 12px 0 0;
+            padding: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            aspect-ratio: 16/10;
+        }
+
+        .desktop-frame::before {
+            content: '';
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px;
+            height: 25px;
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            border-radius: 0 0 10px 10px;
+            z-index: 2;
+        }
+
+        .desktop-frame::after {
+            content: '';
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            height: 10px;
+            background: linear-gradient(135deg, #1a252f 0%, #2c3e50 100%);
+            border-radius: 5px;
+            z-index: 1;
+        }
+
+        .desktop-screen {
+            width: 100%;
+            height: 100%;
+            background: var(--white);
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .desktop-screen img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        /* Ensure all images are responsive */
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .desktop-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #e0e0e0;
+            z-index: 1;
+        }
+
+        .desktop-screen::after {
+            content: '● ● ●';
+            position: absolute;
+            top: 12px;
+            left: 20px;
+            color: #999;
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            z-index: 2;
+        }
+
+        .screen-content {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-light);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-top: 60px;
+        }
+
+        .screen-content i {
+            font-size: 5rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            opacity: 0.6;
+        }
+
+        .screen-content p {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .screen-content span {
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+
+        .desktop-mockup h4 {
+            margin-top: 3.5rem;
+            color: var(--text);
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .slide {
+            padding-bottom: 3rem;
+        }
+
+        .slider-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .slider-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(26, 188, 156, 0.3);
+        }
+
+        .slider-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(26, 188, 156, 0.4);
+        }
+
+        .slider-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Back to Top Button */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(26, 188, 156, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .back-to-top:hover {
+            background: var(--primary-dark);
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 6px 20px rgba(26, 188, 156, 0.5);
+        }
+
+        .back-to-top:active {
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        @media (max-width: 1024px) {
+            .desktop-frame {
+                max-width: 90%;
+                height: 500px;
+                aspect-ratio: 16/10;
+            }
+
+            .slide {
+                padding: 1.5rem 2rem;
+            }
+
+            .desktop-frame::before {
+                width: 200px;
+                height: 22px;
+                bottom: -22px;
+            }
+
+            .desktop-frame::after {
+                width: 400px;
+                height: 9px;
+                bottom: -40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #app-screens {
+                padding: 1rem 0.5rem !important;
+                overflow-x: hidden;
+            }
+
+            .slider-container {
+                margin: 1rem auto;
+                padding: 0;
+                max-width: 100%;
+            }
+
+            .slider-wrapper {
+                border-radius: 12px;
+                overflow: hidden;
+            }
+
+            .desktop-frame {
+                max-width: 100%;
+                width: 100%;
+                height: auto;
+                min-height: 180px;
+                max-height: 260px;
+                aspect-ratio: 16/10;
+                padding: 6px;
+            }
+
+            .desktop-screen {
+                border-radius: 6px 6px 0 0;
+                overflow: hidden;
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+            }
+
+            .desktop-screen img {
+                width: 100% !important;
+                height: auto !important;
+                max-height: 100% !important;
+                max-width: 100% !important;
+                object-fit: contain !important;
+                object-position: top center !important;
+                display: block !important;
+            }
+
+            .slide {
+                padding: 0.25rem;
+                min-width: 100%;
+            }
+
+            .slider-track {
+                gap: 0;
+            }
+
+            .desktop-frame::before {
+                width: 80px;
+                height: 10px;
+                bottom: -10px;
+            }
+
+            .desktop-frame::after {
+                width: 160px;
+                height: 4px;
+                bottom: -16px;
+            }
+
+            .desktop-mockup {
+                padding: 0.25rem;
+            }
+
+            .desktop-mockup h4 {
+                margin-top: 1rem;
+                font-size: 0.9375rem;
+                padding: 0 0.25rem;
+            }
+
+            .screen-content {
+                padding: 2rem 1rem;
+                padding-top: 50px;
+            }
+
+            .screen-content i {
+                font-size: 2.5rem;
+            }
+
+            .screen-content p {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #app-screens {
+                padding: 0.75rem 0.25rem !important;
+                overflow-x: hidden;
+            }
+
+            .slider-container {
+                margin: 0.75rem auto;
+                padding: 0;
+                max-width: 100%;
+            }
+
+            .desktop-frame {
+                min-height: 140px;
+                max-height: 190px;
+                height: auto;
+                padding: 4px;
+                border-radius: 6px 6px 0 0;
+            }
+
+            .desktop-screen {
+                border-radius: 4px 4px 0 0;
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+            }
+
+            .desktop-screen img {
+                width: 100% !important;
+                height: auto !important;
+                max-height: 100% !important;
+                object-fit: contain !important;
+                object-position: top center !important;
+            }
+
+            .desktop-screen::before {
+                height: 25px;
+            }
+
+            .desktop-screen::after {
+                font-size: 0.7rem;
+                top: 8px;
+                left: 12px;
+                letter-spacing: 2px;
+            }
+
+            .desktop-frame::before {
+                width: 80px;
+                height: 10px;
+                bottom: -10px;
+            }
+
+            .desktop-frame::after {
+                width: 150px;
+                height: 4px;
+                bottom: -16px;
+            }
+
+            .slide {
+                padding: 0.25rem;
+            }
+
+            .desktop-mockup {
+                padding: 0.125rem;
+            }
+
+            .desktop-mockup h4 {
+                margin-top: 0.75rem;
+                font-size: 0.875rem;
+                padding: 0 0.125rem;
+            }
+
+            .screen-content {
+                padding: 1rem 0.5rem;
+                padding-top: 35px;
+            }
+
+            .screen-content i {
+                font-size: 2rem;
+                margin-bottom: 1rem;
+            }
+
+            .screen-content p {
+                font-size: 0.9375rem;
+            }
+
+            .screen-content span {
+                font-size: 0.875rem;
+            }
+        }
+
+        /* Very Small Screens - Extra Small Images */
+        @media (max-width: 360px) {
+            #app-screens {
+                padding: 0.5rem 0.125rem !important;
+            }
+
+            .slider-container {
+                margin: 0.5rem auto;
+            }
+
+            .desktop-frame {
+                min-height: 120px;
+                max-height: 150px;
+                padding: 3px;
+            }
+
+            .desktop-screen::before {
+                height: 20px;
+            }
+
+            .desktop-screen::after {
+                font-size: 0.6rem;
+                top: 6px;
+                left: 10px;
+                letter-spacing: 1.5px;
+            }
+
+            .desktop-frame::before {
+                width: 60px;
+                height: 8px;
+                bottom: -8px;
+            }
+
+            .desktop-frame::after {
+                width: 120px;
+                height: 3px;
+                bottom: -12px;
+            }
+
+            .desktop-mockup h4 {
+                margin-top: 0.5rem;
+                font-size: 0.8125rem;
+            }
+
+            .slide {
+                padding: 0.125rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Background Canvas -->
+    <canvas id="canvas-3d"></canvas>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-hotel"></i> HotelPro
+            </div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#benefits">Benefits</a></li>
+                <li><a href="#solutions">Solutions</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <a href="#contact" class="cta-button" style="color: white;">Get Started</a>
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle mobile menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav" id="mobileNav">
+        <button class="mobile-nav-close" id="mobileNavClose" aria-label="Close mobile menu">
+            <i class="fas fa-times"></i>
+        </button>
+        <ul class="mobile-nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#benefits">Benefits</a></li>
+            <li><a href="#solutions">Solutions</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="#contact" class="cta-button" style="color: white;">Get Started</a></li>
+        </ul>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+        </div>
+        <div class="hero-content">
+            <h1>Smart POS Billing - That Works for You</h1><br>
+            <p class="hero-subtitle">Fast Billing, Easy Management, Complete Control — All in One App</p>
+            <p class="hero-description">
+                Complete POS billing solution designed for hotels, restaurants, and hospitality businesses. 
+                Bill customers instantly, track orders in real-time, accept multiple payment modes, and manage your entire business from one powerful platform.
+            </p>
+            <div class="hero-highlights fade-in" style="display: flex; flex-direction: row; flex-wrap: wrap; gap: 0.75rem; justify-content: center; align-items: center; margin-top: 1.5rem; margin-bottom: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.8); border-radius: 12px; backdrop-filter: blur(10px);">
+                <div style="display: flex; flex-direction: row; align-items: center; gap: 0.5rem; white-space: nowrap;">
+                    <i class="fas fa-globe" style="color: var(--primary); font-size: 1.125rem;"></i>
+                    <span style="font-weight: 600; color: var(--text); font-size: 0.875rem;">Website for Your Hotel</span>
+                </div>
+                <div style="display: flex; flex-direction: row; align-items: center; gap: 0.5rem; white-space: nowrap;">
+                    <i class="fas fa-mobile-alt" style="color: var(--accent-blue); font-size: 1.125rem;"></i>
+                    <span style="font-weight: 600; color: var(--text); font-size: 0.875rem;">POS Billing App</span>
+                </div>
+                <div style="display: flex; flex-direction: row; align-items: center; gap: 0.5rem; white-space: nowrap;">
+                    <i class="fas fa-user-tie" style="color: var(--accent-pink); font-size: 1.125rem;"></i>
+                    <span style="font-weight: 600; color: var(--text); font-size: 0.875rem;">Captain App</span>
+                </div>
+                <div style="display: flex; flex-direction: row; align-items: center; gap: 0.5rem; white-space: nowrap;">
+                    <i class="fas fa-qrcode" style="color: var(--accent-orange); font-size: 1.125rem;"></i>
+                    <span style="font-weight: 600; color: var(--text); font-size: 0.875rem;">QR Menu Card</span>
+                </div>
+                <div style="display: flex; flex-direction: row; align-items: center; gap: 0.5rem; white-space: nowrap;">
+                    <i class="fas fa-headset" style="color: var(--accent-purple); font-size: 1.125rem;"></i>
+                    <span style="font-weight: 600; color: var(--text); font-size: 0.875rem;">24x7 Support</span>
+                </div>
+            </div>
+            <div class="hero-buttons">
+                <a href="#features" class="btn-primary"><span>Explore Features</span></a>
+                <a href="#contact" class="btn-secondary">Request Demo</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features">
+        <h2 class="section-title fade-in">Powerful Features for Modern Hospitality</h2>
+        <p class="section-subtitle fade-in">Everything you need to run your hotel efficiently, all in one platform</p>
+        
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <h3>Bill Management</h3>
+                <p>Create, edit, and print bills instantly. Real-time bill tracking with comprehensive history and advanced search capabilities. Support for multiple payment modes and bill cancellation with audit trails.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <h3>Menu Management</h3>
+                <p>Complete menu control with categories, pricing, stock management, and kitchen alerts. Real-time menu updates across all devices with instant synchronization.</p>
+            </div>
+
+            <div class="feature-card fade-in" style="border: 2px solid var(--accent-orange); box-shadow: 0 10px 40px rgba(243, 156, 18, 0.2);">
+                <div class="feature-icon" style="background: var(--accent-orange); animation: pulse 2s ease-in-out infinite 0.3s;">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <h3 style="color: var(--accent-orange);">QR Menu Card</h3>
+                <p><strong>Contactless digital menu solution!</strong> Generate unique QR codes for each table. Customers scan to view your complete menu on their smartphones - no physical menus required. Always up-to-date, hygienic, and enhances customer experience with modern technology.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-kitchen-set"></i>
+                </div>
+                <h3>Real-Time Kitchen Integration</h3>
+                <p>Live kitchen order updates with Server-Sent Events (SSE). Instant notifications for new orders, order status tracking, and kitchen-ready marking. Audio alerts for new orders.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Staff Management</h3>
+                <p>Comprehensive staff management with departments, roles, and permissions. Staff attendance tracking, salary management, and performance monitoring. Secure access control system.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Advanced Analytics & Reports</h3>
+                <p>Profit & Loss reports, revenue analysis, expense categorization, payment mode reports, and profit margin tracking. Daily, weekly, and monthly reports with interactive charts.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-rupee-sign"></i>
+                </div>
+                <h3>Expense Management</h3>
+                <p>Track all expenses including rent, utilities, staff salaries, and miscellaneous costs. Payment mode tracking, receipt uploads, and expense categorization. Link expenses to staff salaries automatically.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-table"></i>
+                </div>
+                <h3>Table Management</h3>
+                <p>Manage dining tables and parcel orders efficiently. Table status tracking, category-based organization, and real-time availability updates. Support for multiple table categories.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-list-check"></i>
+                </div>
+                <h3>Activity Logging & Audit Trail</h3>
+                <p>Complete audit trail of all system activities. Track user actions, bill modifications, and system changes. Enhanced security with IP tracking and session monitoring.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-dashboard"></i>
+                </div>
+                <h3>Interactive Dashboard</h3>
+                <p>Real-time business intelligence dashboard with sales vs expense charts, top product reports, and key performance indicators. Customizable widgets and data visualization.</p>
+            </div>
+
+            <div class="feature-card fade-in" style="border: 2px solid var(--primary); box-shadow: 0 10px 40px rgba(26, 188, 156, 0.2);">
+                <div class="feature-icon" style="background: var(--primary); animation: pulse 2s ease-in-out infinite 0.5s;">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3 style="color: var(--primary);">POS Billing App</h3>
+                <p><strong>Complete POS billing solution</strong> for your hotel. Create bills instantly, accept multiple payment modes, print receipts, and manage transactions on-the-go with our powerful mobile app.</p>
+            </div>
+
+            <div class="feature-card fade-in" style="border: 2px solid var(--accent-blue); box-shadow: 0 10px 40px rgba(67, 121, 242, 0.2);">
+                <div class="feature-icon" style="background: var(--accent-blue); animation: pulse 2s ease-in-out infinite 1s;">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <h3 style="color: var(--accent-blue);">Captain App</h3>
+                <p><strong>Dedicated app for captains and waiters</strong> to manage orders, track table status, update kitchen, and serve customers efficiently. Streamline your service operations with real-time updates.</p>
+            </div>
+
+            <div class="feature-card fade-in" style="border: 2px solid var(--accent-green); box-shadow: 0 10px 40px rgba(46, 204, 113, 0.2);">
+                <div class="feature-icon" style="background: var(--accent-green); animation: pulse 2s ease-in-out infinite 1.5s;">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <h3 style="color: var(--accent-green);">Website for Your Hotel</h3>
+                <p><strong>Professional website included</strong> with your HotelPro package. Showcase your hotel, display menu, accept online bookings, and enhance your online presence. Modern, responsive, and SEO-optimized.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Security & Permissions</h3>
+                <p>Role-based access control with granular permissions. CSRF protection, XSS prevention, SQL injection safeguards, and data encryption for sensitive information.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon">
+                    <i class="fas fa-cloud"></i>
+                </div>
+                <h3>Backup & Restore</h3>
+                <p>Automated backup system with scheduled backups, manual backup options, and easy restore functionality. Backup history tracking and download capabilities.</p>
+            </div>
+        </div>
+
+        <!-- Feature Images Showcase -->
+        <div class="feature-images-showcase" style="max-width: 1400px; margin: 1.5rem auto 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; padding: 0 1rem;">
+            <div class="fade-in image-showcase-card" style="background: var(--white); border-radius: 12px; padding: 1rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); border: 1px solid var(--border); overflow: hidden; transition: all 0.3s ease;">
+                <h3 style="font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; text-align: center; line-height: 1.3;">
+                    <i class="fas fa-dashboard" style="color: var(--primary); margin-right: 0.5rem;"></i>Admin Dashboard
+                </h3>
+                <img src="landing page images/Admin Home.png" alt="Admin Dashboard" style="width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                <p style="text-align: center; color: var(--text-light); margin-top: 0.5rem; line-height: 1.5; font-size: 0.8125rem;">Comprehensive admin dashboard with real-time analytics, sales overview, and complete business insights at your fingertips.</p>
+            </div>
+            <div class="fade-in image-showcase-card" style="background: var(--white); border-radius: 12px; padding: 1rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); border: 1px solid var(--border); overflow: hidden; transition: all 0.3s ease;">
+                <h3 style="font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; text-align: center; line-height: 1.3;">
+                    <i class="fas fa-file-invoice-dollar" style="color: var(--accent-blue); margin-right: 0.5rem;"></i>Bill Dashboard
+                </h3>
+                <img src="landing page images/Bill Dashboard.png" alt="Bill Dashboard" style="width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                <p style="text-align: center; color: var(--text-light); margin-top: 0.5rem; line-height: 1.5; font-size: 0.8125rem;">Streamlined bill management interface for quick order processing, table management, and efficient billing operations.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section id="benefits" style="background: linear-gradient(135deg, rgba(67, 121, 242, 0.03) 0%, rgba(255, 144, 188, 0.03) 100%);">
+        <h2 class="section-title fade-in">Why Choose HotelPro?</h2>
+        <p class="section-subtitle fade-in">Discover the advantages that make us the preferred choice for hospitality businesses worldwide</p>
+        
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <div class="feature-icon" style="background: var(--accent-green);">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <h3>Fast Implementation</h3>
+                <p>Get up and running in days, not months. Our streamlined setup process ensures your business can start benefiting immediately with minimal downtime and training required.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon" style="background: var(--accent-cyan);">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <h3>Cost-Effective Solution</h3>
+                <p>Reduce operational costs by up to 40% with automated processes, reduced manual errors, and optimized inventory management. Maximize your ROI from day one.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon" style="background: var(--accent-orange);">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Scalable Growth</h3>
+                <p>Grow your business without limitations. Our system scales seamlessly from a single location to multiple branches, supporting your expansion journey.</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon" style="background: var(--accent-blue);">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Enterprise Security</h3>
+                <p>Bank-level security with encrypted data storage, secure user authentication, and comprehensive audit trails. Your business data is always protected.</p>
+            </div>
+
+            <div class="feature-card fade-in" style="border: 2px solid var(--accent-pink); box-shadow: 0 10px 40px rgba(255, 144, 188, 0.2);">
+                <div class="feature-icon" style="background: var(--accent-pink); animation: pulse 2s ease-in-out infinite;">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3 style="color: var(--accent-pink);">24x7 Support</h3>
+                <p><strong>Round-the-clock technical support</strong> from our expert team. Get help whenever you need it with multiple support channels including phone, email, and live chat. We're always here for you!</p>
+            </div>
+
+            <div class="feature-card fade-in">
+                <div class="feature-icon" style="background: var(--accent-purple);">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3>Mobile-First Design</h3>
+                <p>Access your business data anywhere, anytime. Our fully responsive design works perfectly on smartphones, tablets, and desktops for ultimate flexibility.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works">
+        <h2 class="section-title fade-in">How It Works</h2>
+        <p class="section-subtitle fade-in">Simple steps to transform your business operations</p>
+        
+        <div style="max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; padding: 1rem 0;">
+            <div class="glass-card fade-in" style="text-align: center;">
+                <div style="width: 56px; height: 56px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.5rem; color: white; font-weight: bold; animation: pulse 2s ease-in-out infinite;">1</div>
+                <h3 style="color: var(--text); margin-bottom: 0.5rem; font-size: 1rem; line-height: 1.3;">Book Demo</h3>
+                <p style="color: var(--text-light); font-size: 0.8125rem; line-height: 1.5;">Schedule a personalized demo with our team. See HotelPro in action and discover how it can streamline your operations, manage bills efficiently, and boost your business productivity.</p>
+            </div>
+
+            <div class="glass-card fade-in" style="text-align: center;">
+                <div style="width: 56px; height: 56px; background: var(--accent-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.5rem; color: white; font-weight: bold; animation: pulse 2s ease-in-out infinite 0.5s;">2</div>
+                <h3 style="color: var(--text); margin-bottom: 0.5rem; font-size: 1rem; line-height: 1.3;">Get Trained</h3>
+                <p style="color: var(--text-light); font-size: 0.8125rem; line-height: 1.5;">Our expert team provides comprehensive training sessions. Learn how to create bills, manage menus, track expenses, and generate reports. Get up and running quickly with hands-on guidance.</p>
+            </div>
+
+            <div class="glass-card fade-in" style="text-align: center;">
+                <div style="width: 56px; height: 56px; background: var(--accent-pink); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.5rem; color: white; font-weight: bold; animation: pulse 2s ease-in-out infinite 1s;">3</div>
+                <h3 style="color: var(--text); margin-bottom: 0.5rem; font-size: 1rem; line-height: 1.3;">Start Billing</h3>
+                <p style="color: var(--text-light); font-size: 0.8125rem; line-height: 1.5;">Begin creating bills instantly, track sales in real-time, manage your kitchen orders, and access comprehensive analytics. Start billing your customers and watch your business grow from day one.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Screens Slider Section -->
+    <section id="app-screens" style="background: linear-gradient(135deg, rgba(26, 188, 156, 0.05) 0%, rgba(67, 121, 242, 0.05) 100%);">
+        <h2 class="section-title fade-in">See HotelPro In Action</h2>
+        <p class="section-subtitle fade-in">Explore our intuitive interface and powerful features</p>
+        
+        <div class="slider-container fade-in">
+            <div class="slider-wrapper">
+                <div class="slider-track" id="sliderTrack">
+                    <div class="slide">
+                        <div class="desktop-mockup">
+                            <div class="desktop-frame">
+                                <div class="desktop-screen">
+                                    <img src="landing page images/Admin Home.png" alt="Admin Dashboard" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                </div>
+                            </div>
+                            <h4>Admin Dashboard</h4>
+                        </div>
+                    </div>
+                    <div class="slide">
+                        <div class="desktop-mockup">
+                            <div class="desktop-frame">
+                                <div class="desktop-screen">
+                                    <img src="landing page images/Bill Dashboard.png" alt="Bill Dashboard" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                </div>
+                            </div>
+                            <h4>Bill Dashboard</h4>
+                        </div>
+                    </div>
+                    <div class="slide">
+                        <div class="desktop-mockup">
+                            <div class="desktop-frame">
+                                <div class="desktop-screen">
+                                    <img src="landing page images/Bill History.png" alt="Bill History" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                </div>
+                            </div>
+                            <h4>Bill History</h4>
+                        </div>
+                    </div>
+                    <div class="slide">
+                        <div class="desktop-mockup">
+                            <div class="desktop-frame">
+                                <div class="desktop-screen">
+                                    <img src="landing page images/Kitchen Updates.png" alt="Kitchen Updates" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                </div>
+                            </div>
+                            <h4>Kitchen Updates</h4>
+                        </div>
+                    </div>
+                    <div class="slide">
+                        <div class="desktop-mockup">
+                            <div class="desktop-frame">
+                                <div class="desktop-screen">
+                                    <img src="landing page images/Reports.png" alt="Reports" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                                </div>
+                            </div>
+                            <h4>Reports & Analytics</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Solutions Section -->
+    <section id="solutions">
+        <h2 class="section-title fade-in">Complete Business Solutions</h2>
+        <p class="section-subtitle fade-in">Tailored solutions for every aspect of your hospitality business</p>
+        
+        <div class="features-grid">
+            <div class="glass-card fade-in">
+                <h3 style="color: var(--text); margin-bottom: 1rem;">
+                    <i class="fas fa-store" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                    Restaurant Management
+                </h3>
+                <p style="color: var(--text-light);">Perfect for restaurants, cafes, and food service businesses. Manage orders, inventory, staff, and finances all in one place.</p>
+            </div>
+
+            <div class="glass-card fade-in">
+                <h3 style="color: var(--text); margin-bottom: 1rem;">
+                    <i class="fas fa-hotel" style="color: var(--accent-blue); margin-right: 0.5rem;"></i>
+                    Hotel Operations
+                </h3>
+                <p style="color: var(--text-light);">Comprehensive hotel management with room service, dining, and complete financial tracking for hospitality businesses.</p>
+            </div>
+
+            <div class="glass-card fade-in">
+                <h3 style="color: var(--text); margin-bottom: 1rem;">
+                    <i class="fas fa-chart-pie" style="color: var(--accent-pink); margin-right: 0.5rem;"></i>
+                    Financial Intelligence
+                </h3>
+                <p style="color: var(--text-light);">Advanced financial reporting and analytics to help you make data-driven decisions and maximize profitability.</p>
+            </div>
+
+            <div class="glass-card fade-in">
+                <h3 style="color: var(--text); margin-bottom: 1rem;">
+                    <i class="fas fa-users-cog" style="color: var(--accent-purple); margin-right: 0.5rem;"></i>
+                    Team Management
+                </h3>
+                <p style="color: var(--text-light);">Efficient staff management with attendance tracking, salary management, and performance monitoring.</p>
+            </div>
+        </div>
+
+        <!-- Solution Images Showcase - Mobile App Standards -->
+        <div style="max-width: 800px; margin: 1.5rem auto 0; display: flex; justify-content: center; padding: 0 1rem;">
+            <div class="fade-in" style="background: var(--white); border-radius: 12px; padding: 1rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); border: 1px solid var(--border); overflow: hidden; transition: all 0.3s ease; max-width: 500px;">
+                <h3 style="font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; text-align: center; line-height: 1.3;">
+                    <i class="fas fa-qrcode" style="color: var(--accent-orange); margin-right: 0.5rem;"></i>QR Menu Card
+                </h3>
+                <img src="landing page images/qr menu card.png" alt="QR Menu Card" style="width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                <p style="text-align: center; color: var(--text-light); margin-top: 0.5rem; line-height: 1.5; font-size: 0.8125rem;">Contactless digital menu solution. Customers scan QR codes to view your complete menu on their smartphones - no physical menus needed.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Features Highlight Section -->
+    <section style="background: linear-gradient(135deg, rgba(26, 188, 156, 0.08) 0%, rgba(67, 121, 242, 0.08) 100%);">
+        <div style="max-width: 1400px; margin: 0 auto; padding: 1.5rem 1rem;">
+            <h2 class="section-title fade-in">Complete Solution Package</h2>
+            <p class="section-subtitle fade-in">Everything you need to run your hotel successfully - all in one package</p>
+            
+            <div class="solution-package-grid" style="margin-top: 1.5rem;">
+                <div class="glass-card fade-in" style="text-align: center; border: 1.5px solid var(--accent-green);">
+                    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, var(--accent-green) 0%, #27ae60 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.75rem; color: white; animation: pulse 2s ease-in-out infinite;">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h3 style="color: var(--text); margin-bottom: 0.5rem; font-size: 1rem; line-height: 1.3;">Website for Your Hotel</h3>
+                    <p style="color: var(--text-light); line-height: 1.5; font-size: 0.8125rem;"><strong>Professional website included!</strong> Showcase your hotel, display menu online, accept bookings, and enhance your digital presence. Modern, responsive, and SEO-optimized website designed specifically for your business.</p>
+                </div>
+
+                <div class="glass-card fade-in" style="text-align: center; border: 1.5px solid var(--primary);">
+                    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.75rem; color: white; animation: pulse 2s ease-in-out infinite 0.5s;">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3 style="color: var(--text); margin-bottom: 0.5rem; font-size: 1rem; line-height: 1.3;">POS Billing App</h3>
+                    <p style="color: var(--text-light); line-height: 1.5; font-size: 0.8125rem;"><strong>Complete POS billing solution!</strong> Create bills instantly, accept multiple payment modes, print receipts, track sales, and manage all transactions with our powerful mobile app. Works on Android, iOS, and tablets.</p>
+                </div>
+
+                <div class="glass-card fade-in" style="text-align: center; border: 1.5px solid var(--accent-blue);">
+                    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, var(--accent-blue) 0%, #2c5fcc 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.75rem; color: white; animation: pulse 2s ease-in-out infinite 1s;">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h3 style="color: var(--text); margin-bottom: 0.5rem; font-size: 1rem; line-height: 1.3;">Captain App</h3>
+                    <p style="color: var(--text-light); line-height: 1.5; font-size: 0.8125rem;"><strong>Dedicated app for captains and waiters!</strong> Manage orders, track table status, update kitchen in real-time, serve customers efficiently, and streamline your entire service operations. Built for your service team.</p>
+                </div>
+
+                <div class="glass-card fade-in" style="text-align: center; border: 1.5px solid var(--accent-orange);">
+                    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, var(--accent-orange) 0%, #d68910 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.75rem; color: white; animation: pulse 2s ease-in-out infinite 1.5s;">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <h3 style="color: var(--text); margin-bottom: 0.5rem; font-size: 1rem; line-height: 1.3;">QR Menu Card</h3>
+                    <p style="color: var(--text-light); line-height: 1.5; font-size: 0.8125rem;"><strong>Digital QR menu cards for every table!</strong> Customers can scan QR codes on their tables to view your complete menu on their smartphones. No physical menus needed - instant access, always up-to-date menu, and contactless ordering. Enhance customer experience with modern digital solutions.</p>
+                </div>
+
+                <div class="glass-card fade-in" style="text-align: center; border: 1.5px solid var(--accent-pink);">
+                    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, var(--accent-pink) 0%, #e66a9e 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.75rem; color: white; animation: pulse 2s ease-in-out infinite 2s;">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3 style="color: var(--text); margin-bottom: 0.5rem; font-size: 1rem; line-height: 1.3;">24x7 Support</h3>
+                    <p style="color: var(--text-light); line-height: 1.5; font-size: 0.8125rem;"><strong>Round-the-clock support available!</strong> Our expert team is always ready to help you. Get instant assistance via phone, email, live chat, or remote support. We're here 24 hours a day, 7 days a week to ensure your business runs smoothly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section>
+        <div class="cta-section">
+            <h2>Ready to Transform Your Business?</h2>
+            <p>Get <strong>Website + POS Billing App + Captain App + QR Menu Card + 24x7 Support</strong> - All in one complete package!</p>
+            <p style="font-size: 0.875rem; margin-top: 0.75rem; opacity: 0.95; line-height: 1.5;">Join hundreds of successful hospitality businesses using HotelPro to streamline operations and boost profitability.</p>
+            <a href="#contact" class="btn-primary" style="background: white; color: var(--primary); margin-top: 1rem;">Get Started Today</a>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" style="background: linear-gradient(135deg, rgba(134, 70, 156, 0.03) 0%, rgba(26, 188, 156, 0.03) 100%);">
+        <h2 class="section-title fade-in">Get In Touch</h2>
+        <p class="section-subtitle fade-in">Let's discuss how HotelPro can transform your business</p>
+        
+        <div style="max-width: 800px; margin: 0 auto;">
+            <div class="glass-card fade-in">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; padding: 1rem; background: linear-gradient(135deg, rgba(26, 188, 156, 0.05) 0%, rgba(67, 121, 242, 0.05) 100%); border-radius: 12px;">
+                    <div style="text-align: center;">
+                        <div style="width: 48px; height: 48px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.25rem; color: white;">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <h4 style="color: var(--text); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9375rem; line-height: 1.3;">Email</h4>
+                        <p style="color: var(--primary); font-weight: 600; margin: 0; font-size: 0.875rem;"><a href="mailto:sales@gmail.com" style="color: var(--primary); text-decoration: none;">sales@gmail.com</a></p>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="width: 48px; height: 48px; background: var(--accent-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.25rem; color: white;">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <h4 style="color: var(--text); margin-bottom: 0.5rem; font-weight: 600; font-size: 0.9375rem; line-height: 1.3;">Phone</h4>
+                        <p style="color: var(--accent-blue); font-weight: 600; margin: 0; font-size: 0.875rem;"><a href="tel:9552529424" style="color: var(--accent-blue); text-decoration: none;">9552529424</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3><i class="fas fa-hotel"></i> HotelPro</h3>
+                <p>Enterprise-grade hotel management system designed for modern hospitality businesses. Streamline operations, maximize efficiency, and drive growth.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <p><a href="#features">Features</a></p>
+                <p><a href="#benefits">Benefits</a></p>
+                <p><a href="#solutions">Solutions</a></p>
+                <p><a href="#contact">Contact</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Features</h3>
+                <p><a href="#features">Bill Management</a></p>
+                <p><a href="#features">Kitchen Integration</a></p>
+                <p><a href="#features">Analytics & Reports</a></p>
+                <p><a href="#features">Staff Management</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p><i class="fas fa-envelope"></i> <a href="mailto:sales@gmail.com" style="color: var(--text-light); text-decoration: none;">sales@gmail.com</a></p>
+                <p><i class="fas fa-phone"></i> <a href="tel:9552529424" style="color: var(--text-light); text-decoration: none;">9552529424</a></p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 HotelPro Management System. All rights reserved. | Powered by <a href="https://flairbyte.in" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: none; font-weight: 600;">FlairByte Technologies Pvt.Ltd.</a></p>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // Wait for DOM to be ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // 3D Background Animation
+            try {
+                const canvas = document.getElementById('canvas-3d');
+                if (canvas && typeof THREE !== 'undefined') {
+                    const scene = new THREE.Scene();
+                    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                    const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+
+                    // Create floating particles
+                    const particlesGeometry = new THREE.BufferGeometry();
+                    const particlesCount = 2000;
+                    const posArray = new Float32Array(particlesCount * 3);
+
+                    for (let i = 0; i < particlesCount * 3; i++) {
+                        posArray[i] = (Math.random() - 0.5) * 50;
+                    }
+
+                    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+                    
+                    // Create colorful particles with multiple colors
+                    const colors = [];
+                    const colorPalette = [
+                        new THREE.Color(0x1abc9c), // Teal
+                        new THREE.Color(0x4379F2), // Blue
+                        new THREE.Color(0xFF90BC), // Pink
+                        new THREE.Color(0x86469C), // Purple
+                        new THREE.Color(0x2ecc71), // Green
+                        new THREE.Color(0x00acc1), // Cyan
+                        new THREE.Color(0xf39c12)  // Orange
+                    ];
+                    
+                    for (let i = 0; i < particlesCount; i++) {
+                        const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                        colors.push(color.r, color.g, color.b);
+                    }
+                    
+                    particlesGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+                    
+                    const particlesMaterial = new THREE.PointsMaterial({
+                        size: 0.16,
+                        vertexColors: true,
+                        transparent: true,
+                        opacity: 0.7
+                    });
+                    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+                    scene.add(particlesMesh);
+
+                    camera.position.z = 5;
+
+                    function animate() {
+                        requestAnimationFrame(animate);
+                        particlesMesh.rotation.x += 0.002;
+                        particlesMesh.rotation.y += 0.003;
+                        particlesMesh.rotation.z += 0.001;
+                        
+                        renderer.render(scene, camera);
+                    }
+                    animate();
+
+                    // Window resize handler for 3D canvas
+                    window.addEventListener('resize', () => {
+                        camera.aspect = window.innerWidth / window.innerHeight;
+                        camera.updateProjectionMatrix();
+                        renderer.setSize(window.innerWidth, window.innerHeight);
+                    });
+                }
+            } catch (e) {
+                console.log('3D animation not available:', e);
+            }
+
+            // Navbar scroll effect
+            window.addEventListener('scroll', () => {
+                const navbar = document.getElementById('navbar');
+                if (navbar) {
+                    if (window.scrollY > 50) {
+                        navbar.classList.add('scrolled');
+                    } else {
+                        navbar.classList.remove('scrolled');
+                    }
+                }
+            });
+
+            // Mobile Menu Toggle
+            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+            const mobileNav = document.getElementById('mobileNav');
+            const mobileNavClose = document.getElementById('mobileNavClose');
+            const mobileNavLinks = document.querySelectorAll('.mobile-nav-links a');
+
+            // Function to close mobile menu and reset hamburger icon
+            const closeMobileMenu = () => {
+                if (mobileNav) {
+                    mobileNav.classList.remove('active');
+                    const icon = mobileMenuToggle ? mobileMenuToggle.querySelector('i') : null;
+                    if (icon) {
+                            icon.classList.remove('fa-times');
+                            icon.classList.add('fa-bars');
+                        }
+                    }
+            };
+
+            // Function to open mobile menu and change hamburger icon
+            const openMobileMenu = () => {
+                if (mobileNav) {
+                    mobileNav.classList.add('active');
+                    const icon = mobileMenuToggle ? mobileMenuToggle.querySelector('i') : null;
+                    if (icon) {
+                        icon.classList.remove('fa-bars');
+                        icon.classList.add('fa-times');
+                    }
+                }
+            };
+
+            if (mobileMenuToggle && mobileNav) {
+                mobileMenuToggle.addEventListener('click', () => {
+                    if (mobileNav.classList.contains('active')) {
+                        closeMobileMenu();
+                    } else {
+                        openMobileMenu();
+                    }
+                });
+
+                // Close button inside mobile menu
+                if (mobileNavClose) {
+                    mobileNavClose.addEventListener('click', () => {
+                        closeMobileMenu();
+                    });
+                }
+
+                // Close mobile menu when clicking on a link
+                mobileNavLinks.forEach(link => {
+                    link.addEventListener('click', () => {
+                        closeMobileMenu();
+                    });
+                });
+
+                // Close mobile menu when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (mobileNav.classList.contains('active') && 
+                        !mobileNav.contains(e.target) && 
+                        !mobileMenuToggle.contains(e.target)) {
+                        closeMobileMenu();
+                    }
+                });
+
+                // Close mobile menu on window resize (if screen becomes larger)
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth > 768 && mobileNav.classList.contains('active')) {
+                        closeMobileMenu();
+                    }
+                });
+            }
+
+            // Back to Top Button
+            const backToTopBtn = document.getElementById('backToTop');
+            if (backToTopBtn) {
+                // Show/hide button based on scroll position
+                window.addEventListener('scroll', () => {
+                    if (window.scrollY > 300) {
+                        backToTopBtn.classList.add('visible');
+                    } else {
+                        backToTopBtn.classList.remove('visible');
+                    }
+                });
+
+                // Scroll to top when clicked
+                backToTopBtn.addEventListener('click', () => {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                });
+            }
+
+            // Scroll animations removed - content always visible
+
+            // Add hover animations to feature cards
+            document.querySelectorAll('.feature-card').forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-10px) scale(1.02)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+
+            // Add animation to tech items on scroll
+            if ('IntersectionObserver' in window) {
+                const techObserver = new IntersectionObserver((entries) => {
+                    entries.forEach((entry, index) => {
+                        if (entry.isIntersecting) {
+                            setTimeout(() => {
+                                entry.target.style.animation = `fadeInUp 0.6s ease-out ${index * 0.1}s both`;
+                            }, 100);
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                document.querySelectorAll('.tech-item').forEach(item => {
+                    techObserver.observe(item);
+                });
+            }
+
+            // Add animation to solution cards
+            document.querySelectorAll('.glass-card').forEach((card, index) => {
+                card.style.transition = `all 0.3s ease ${index * 0.1}s`;
+            });
+
+            // Smooth scroll for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+
+            // App Screens Slider - Auto-play only (no buttons)
+            const sliderTrack = document.getElementById('sliderTrack');
+            const slides = document.querySelectorAll('.slide');
+            
+            if (sliderTrack && slides.length > 0) {
+                let currentSlide = 0;
+                const totalSlides = slides.length;
+                let autoPlayInterval = null;
+
+                function updateSlider() {
+                    sliderTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+                }
+
+                function nextSlide() {
+                    currentSlide = (currentSlide + 1) % totalSlides;
+                    updateSlider();
+                }
+
+                function startAutoPlay() {
+                    clearInterval(autoPlayInterval);
+                    autoPlayInterval = setInterval(nextSlide, 4000); // Auto-scroll every 4 seconds
+                }
+
+                // Start auto-play immediately
+                startAutoPlay();
+
+                // Pause on hover
+                const sliderContainer = document.querySelector('.slider-container');
+                if (sliderContainer) {
+                    sliderContainer.addEventListener('mouseenter', () => {
+                        clearInterval(autoPlayInterval);
+                    });
+                    sliderContainer.addEventListener('mouseleave', () => {
+                        startAutoPlay();
+                    });
+                }
+
+                // Touch/swipe support
+                let startX = 0;
+                let isDragging = false;
+
+                sliderTrack.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                    isDragging = true;
+                    clearInterval(autoPlayInterval);
+                });
+
+                sliderTrack.addEventListener('touchmove', (e) => {
+                    if (!isDragging) return;
+                    e.preventDefault();
+                });
+
+                sliderTrack.addEventListener('touchend', (e) => {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    const endX = e.changedTouches[0].clientX;
+                    const diff = startX - endX;
+
+                    if (Math.abs(diff) > 50) {
+                        if (diff > 0) {
+                            nextSlide();
+                        } else {
+                            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+                            updateSlider();
+                        }
+                    }
+                    startAutoPlay();
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+

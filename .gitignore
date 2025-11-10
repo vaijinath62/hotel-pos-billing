@@ -1,0 +1,67 @@
+.DS_Store
+
+# CodeIgniter Cache & Logs
+application/cache/*
+!application/cache/index.html
+
+application/logs/*
+!application/logs/index.html
+
+# Sessions
+application/sessions/*
+!application/sessions/index.html
+
+!application/*/.htaccess
+
+# Composer
+composer.lock
+/vendor/
+
+# Tests
+tests/mocks/database/ci_test.sqlite
+/tests/tests/
+/tests/results/
+
+# User Guide (if exists)
+user_guide_src/build/*
+user_guide_src/cilexer/build/*
+user_guide_src/cilexer/dist/*
+user_guide_src/cilexer/pycilexer.egg-info/*
+
+# IDE Files
+#-------------------------
+/nbproject/
+.idea/*
+.vscode/
+*.swp
+*.swo
+*~
+
+## Sublime Text cache files
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+*.sublime-project
+
+# Project Specific
+#-------------------------
+# Uploaded files (keep directory structure)
+uploads/*
+!uploads/.gitkeep
+uploads/menu_cards/*
+!uploads/menu_cards/.gitkeep
+
+# Backup files
+*.zip
+*.tar.gz
+*.sql.bak
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# OS Files
+Thumbs.db
+.DS_Store
